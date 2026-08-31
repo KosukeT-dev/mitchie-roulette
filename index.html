@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>ミッチェルーレット</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Noto+Sans+JP:wght@700;900&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --stage-width: 1280px;
+      --stage-height: 960px;
+      --ink: #080808;
+      --pink: #e98cbd;
+      --green: #3db257;
+      --yellow: #ffe80b;
+      --blue: #2695d8;
+      --red: #dd0013;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #111;
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    #stage-outer {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #1c1c1c;
+    }
+
+    #stage {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: var(--stage-width);
+      height: var(--stage-height);
+      overflow: hidden;
+      transform-origin: center center;
+      background: #fff;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+    }
+
+    #fullscreen-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      z-index: 999;
+      padding: 8px 16px;
+      border: 3px solid #fff;
+      border-radius: 20px;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: opacity 0.3s;
+    }
+
+    :fullscreen #fullscreen-btn,
+    :-webkit-full-screen #fullscreen-btn {
+      display: none !important;
+    }
+
+    #fullscreen-btn:active {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    #rotate-notice {
+      display: none;
+    }
+
+    @media (orientation: portrait) {
+      #stage {
+        display: none;
+      }
+
+      #rotate-notice {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        padding: 32px;
+        background: #1c1c1c;
+        color: #fff;
+        font-size: clamp(20px, 5vw, 32px);
+        font-weight: 900;
+        text-align: center;
+        line-height: 1.6;
+      }
+    }
+
+    .background {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: center / cover no-repeat;
+      transition: opacity .45s;
+    }
+
+    #background-start {
+      background-image: url('images/start_bg.png');
+    }
+
+    #background-stop {
+      background-image: url('images/stop_bg.png');
+      opacity: 0;
+    }
+
+    .is-result #background-start {
+      opacity: 0;
+    }
+
+    .is-result #background-stop {
+      opacity: 1;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    #title-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 45px;
+    }
+
+    .title {
+      margin: 0;
+      color: #ef3515;
+      font: 88px/1.25 'Mochiy Pop One';
+      text-align: center;
+      -webkit-text-stroke: 5px #fff;
+      paint-order: stroke fill;
+      text-shadow: 0 6px #0003;
+    }
+
+    .button {
+      border: 5px solid var(--ink);
+      border-radius: 28px;
+      padding: 27px 75px;
+      cursor: pointer;
+      color: var(--ink);
+      background: #fff;
+      font-size: 52px;
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: 0 9px #0003;
+    }
+
+    .button:active:not(:disabled) {
+      transform: translateY(7px);
+      box-shadow: 0 2px #0003;
+    }
+
+    .button:disabled {
+      opacity: .48;
+      cursor: not-allowed;
+    }
+
+    .button-red {
+      color: #fff;
+      background: #ef3515;
+      -webkit-text-stroke: 2px #111;
+      paint-order: stroke fill;
+    }
+
+    #game-screen {
+      display: none;
+    }
+
+    .stock {
+      position: absolute;
+      z-index: 4;
+      top: 25px;
+      left: 32px;
+      padding: 12px 24px;
+      border: 4px solid var(--ink);
+      border-radius: 24px;
+      background: #fffe;
+      font-size: 25px;
+      font-weight: 900;
+    }
+
+    .stock span {
+      color: #e51c1c;
+      font-size: 32px;
+    }
+
+    .wheel-wrap {
+      position: absolute;
+      top: 90px;
+      left: 50%;
+      width: 690px;
+      height: 690px;
+      transform: translateX(-50%);
+    }
+
+    #wheel {
+      display: block;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 13px 11px #0004);
+      will-change: transform;
+    }
+
+    .slice {
+      stroke: var(--ink);
+      stroke-width: 5;
+      stroke-linejoin: round;
+    }
+
+    .slice-win {
+      filter: brightness(1.18) saturate(1.2);
+      stroke: #fff !important;
+      stroke-width: 9 !important;
+    }
+
+    .slice-label {
+      font: 49px 'Mochiy Pop One';
+      fill: #050505;
+      stroke: #fff;
+      stroke-width: 8px;
+      paint-order: stroke fill;
+      stroke-linejoin: round;
+    }
+
+    .pointer {
+      position: absolute;
+      z-index: 5;
+      top: -31px;
+      left: 50%;
+      width: 0;
+      height: 0;
+      transform: translateX(-50%);
+      border-right: 30px solid transparent;
+      border-left: 30px solid transparent;
+      border-top: 63px solid var(--ink);
+      filter: drop-shadow(0 3px #fff);
+    }
+
+    .hub {
+      position: absolute;
+      z-index: 3;
+      top: 50%;
+      left: 50%;
+      width: 30px;
+      height: 30px;
+      transform: translate(-50%, -50%);
+      border: 5px solid var(--ink);
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .controls {
+      position: absolute;
+      z-index: 4;
+      bottom: 45px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    #spin-controls {
+      display: flex;
+      gap: 42px;
+    }
+
+    #again-controls {
+      display: none;
+    }
+
+    .spin,
+    .stop,
+    .again {
+      min-width: 290px;
+    }
+
+    .result {
+      position: absolute;
+      z-index: 6;
+      top: 10px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .result.visible {
+      opacity: 1;
+    }
+
+    .result-banner {
+      font: 128px 'Mochiy Pop One';
+      -webkit-text-stroke: 10px #fff;
+      paint-order: stroke fill;
+      text-shadow: 0 9px var(--ink);
+      animation: pop .6s cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    .result:not(.visible) .result-banner {
+      animation: none;
+    }
+
+    .result-sub {
+      margin-top: 12px;
+      padding: 12px 32px;
+      border: 4px solid var(--ink);
+      border-radius: 26px;
+      background: #fffe;
+      font-size: 38px;
+      font-weight: 900;
+    }
+
+    @keyframes pop {
+      0% {
+        transform: scale(0) rotate(-8deg);
+      }
+
+      60% {
+        transform: scale(1.18) rotate(4deg);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .sparkles {
+      position: absolute;
+      z-index: 5;
+      top: 10px;
+      left: 50%;
+      width: 880px;
+      height: 880px;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .sparkle {
+      position: absolute;
+      color: #fff;
+      font-size: 92px;
+      opacity: 0;
+      text-shadow: 0 2px 3px #000;
+    }
+
+    .sparkles.visible .sparkle {
+      animation: twinkle 1.2s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+
+      0%,
+      100% {
+        opacity: 0;
+        transform: scale(.4);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.15);
+      }
+    }
+
+    .dialog {
+      position: absolute;
+      z-index: 10;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: #0009;
+    }
+
+    .dialog-box {
+      padding: 60px 80px;
+      border: 6px solid var(--ink);
+      border-radius: 35px;
+      background: #fff;
+      text-align: center;
+    }
+
+    .dialog-box h2 {
+      margin: 0 0 15px;
+      font: 55px 'Mochiy Pop One';
+    }
+
+    .dialog-box p {
+      margin: 0 0 35px;
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .reset {
+      font-size: 34px;
+      background: var(--yellow);
+    }
+  </style>
+</head>
+
+<body>
+  <div id="stage-outer">
+    <button id="fullscreen-btn">⛶ 全画面</button>
+    <main id="stage">
+      <div id="background-start" class="background"></div>
+      <div id="background-stop" class="background"></div>
+      <section id="title-screen" class="screen">
+        <h1 class="title">ミッチェ<br>ルーレット</h1>
+        <button id="title-start" class="button button-red">スタート</button>
+      </section>
+      <section id="game-screen" class="screen">
+        <div class="stock">残り <span id="stock-count">100</span> / 100</div>
+        <div class="wheel-wrap">
+          <i class="pointer"></i>
+          <svg id="wheel" viewBox="0 0 600 600" aria-label="ルーレット"></svg>
+          <i class="hub"></i>
+        </div>
+        <div id="sparkles" class="sparkles"></div>
+        <div id="result" class="result" aria-live="polite">
+          <div id="result-banner" class="result-banner">A賞！</div>
+          <div id="result-sub" class="result-sub">結果：A賞</div>
+        </div>
+        <div class="controls">
+          <div id="spin-controls">
+            <button id="spin" class="button spin">スタート</button>
+            <button id="stop" class="button button-red stop" disabled>ストップ</button>
+          </div>
+          <div id="again-controls">
+            <button id="again" class="button button-red again">もう一度回す</button>
+          </div>
+        </div>
+      </section>
+      <div id="soldout-dialog" class="dialog">
+        <div class="dialog-box">
+          <h2>終了です！</h2>
+          <p>全ての景品を引きました。</p>
+          <button id="reset" class="button reset">最初から始める</button>
+        </div>
+      </div>
+    </main>
+    <aside id="rotate-notice" aria-live="polite">端末を横向きにしてお楽しみください</aside>
+  </div>
+
+  <script>
+    (() => {
+      const get = (id) => document.getElementById(id);
+      const stageOuter = get('stage-outer');
+      const stage = get('stage');
+      const fullscreenBtn = get('fullscreen-btn');
+      const STAGE_WIDTH = 1280;
+      const STAGE_HEIGHT = 960;
+      const PRIZES = ['A', 'B', 'C', 'D', 'E'];
+      const prizeCounts = { A: 5, B: 10, C: 15, D: 25, E: 45 };
+      const prizeColors = { A: '#dd0013', B: '#ffe80b', C: '#2695d8', D: '#3db257', E: '#e98cbd' };
+      const prizeLabels = { A: 'A賞', B: 'B賞', C: 'C賞', D: 'D賞', E: 'E賞' };
+      const sectors = ['E', 'D', 'B', 'E', 'A', 'C', 'E', 'D', 'B', 'D'];
+      const wheel = get('wheel');
+      const stockCount = get('stock-count');
+      let deck = [];
+      let drawIndex = 0;
+      let wheelAngle = 0;
+      let spinning = false;
+      let animationFrame = null;
+      let spinStartedAt = null;
+      let startingAngle = 0;
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen();
+          } else if (document.documentElement.webkitRequestFullscreen) {
+            document.documentElement.webkitRequestFullscreen();
+          }
+        } else {
+          if (document.exitFullscreen) {
+            document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        }
+      }
+
+      fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+      function updateFullscreenButton() {
+        const isFS = document.fullscreenElement || document.webkitFullscreenElement;
+        fullscreenBtn.style.display = isFS ? 'none' : 'block';
+      }
+
+      document.addEventListener('fullscreenchange', updateFullscreenButton);
+      document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+
+      function fitStage() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const scale = Math.min(vw / STAGE_WIDTH, vh / STAGE_HEIGHT);
+        stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+      }
+
+      function remainingCount() { return deck.length - drawIndex; }
+      function updateStock() { stockCount.textContent = remainingCount(); }
+      function buildDeck() { deck = PRIZES.flatMap((prize) => Array(prizeCounts[prize]).fill(prize)); for (let i = deck.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1));[deck[i], deck[j]] = [deck[j], deck[i]]; } drawIndex = 0; updateStock(); }
+      function polar(radius, degrees) { const radians = degrees * Math.PI / 180; return [300 + radius * Math.sin(radians), 300 - radius * Math.cos(radians)]; }
+      function buildWheel() { const sectorAngle = 360 / sectors.length; let markup = ''; sectors.forEach((prize, index) => { const start = index * sectorAngle; const end = start + sectorAngle; const [x1, y1] = polar(279, start); const [x2, y2] = polar(279, end); const labelAngle = start + sectorAngle / 2; const [x, y] = polar(184, labelAngle); markup += `<path class="slice" data-sector="${index}" fill="${prizeColors[prize]}" d="M 300 300 L ${x1} ${y1} A 279 279 0 0 1 ${x2} ${y2} Z"/><text class="slice-label" x="${x}" y="${y}" transform="rotate(${labelAngle} ${x} ${y})" text-anchor="middle"><tspan x="${x}" dy="-20">${prize}</tspan><tspan x="${x}" dy="52">賞</tspan></text>`; }); wheel.innerHTML = markup + '<circle cx="300" cy="300" r="283" fill="none" stroke="#080808" stroke-width="13"/>'; }
+      function buildSparkles() { get('sparkles').innerHTML = [[8, 14], [87, 15], [4, 52], [93, 50], [14, 84], [84, 83]].map(([left, top], i) => `<span class="sparkle" style="left:${left}%;top:${top}%;animation-delay:${i * .14}s">✦</span>`).join(''); }
+      function setResultBackground(show) {
+        stage.classList.toggle('is-result', show);
+        stageOuter.classList.toggle('is-result', show);
+      }
+      function clearResultEffects() { document.querySelectorAll('.slice').forEach((slice) => slice.classList.remove('slice-win')); get('result').classList.remove('visible'); get('sparkles').classList.remove('visible'); }
+      function showTitle() { get('title-screen').style.display = 'flex'; get('game-screen').style.display = 'none'; get('soldout-dialog').style.display = 'none'; setResultBackground(false); }
+      function prepareSpin() { get('spin-controls').style.display = 'flex'; get('again-controls').style.display = 'none'; get('spin').disabled = false; get('stop').disabled = true; clearResultEffects(); setResultBackground(false); }
+      function showGame() { get('title-screen').style.display = 'none'; get('game-screen').style.display = 'block'; get('soldout-dialog').style.display = 'none'; prepareSpin(); }
+      function spinFrame(timestamp) { if (spinStartedAt === null) spinStartedAt = timestamp; wheelAngle = startingAngle + (timestamp - spinStartedAt) * .62; wheel.style.transform = `rotate(${wheelAngle}deg)`; if (spinning) animationFrame = requestAnimationFrame(spinFrame); }
+      function startSpin() { if (spinning || remainingCount() === 0) return; spinning = true; spinStartedAt = null; startingAngle = wheelAngle; wheel.style.transition = 'none'; get('spin').disabled = true; get('stop').disabled = false; animationFrame = requestAnimationFrame(spinFrame); }
+      function completeStop(prize, sector) { setResultBackground(true); wheel.querySelector(`[data-sector="${sector}"]`).classList.add('slice-win'); get('result-banner').textContent = `${prizeLabels[prize]}！`; get('result-banner').style.color = prizeColors[prize]; get('result-sub').textContent = `結果：${prizeLabels[prize]}`; get('result').classList.remove('visible'); void get('result').offsetWidth; get('result').classList.add('visible'); get('sparkles').classList.add('visible'); get('spin-controls').style.display = 'none'; get('again-controls').style.display = 'block'; fireConfetti(); }
+      function stopSpin() { if (!spinning) return; spinning = false; cancelAnimationFrame(animationFrame); get('stop').disabled = true; const prize = deck[drawIndex++]; updateStock(); const candidates = sectors.map((value, index) => value === prize ? index : null).filter((value) => value !== null); const sector = candidates[Math.floor(Math.random() * candidates.length)]; const target = (360 - (sector * 36 + 18) + (Math.random() * 13 - 6.5) + 360) % 360; const current = (wheelAngle % 360 + 360) % 360; const distance = (target - current + 360) % 360 + (3 + Math.floor(Math.random() * 2)) * 360; const duration = 2 * distance / .62; const initialAngle = wheelAngle; const stopStartedAt = performance.now(); function decelerate(now) { const elapsed = Math.min(now - stopStartedAt, duration); const progress = elapsed / duration; wheelAngle = initialAngle + distance * (2 * progress - progress * progress); wheel.style.transform = `rotate(${wheelAngle}deg)`; if (elapsed < duration) { requestAnimationFrame(decelerate); } else { completeStop(prize, sector); } } requestAnimationFrame(decelerate); }
+      function fireConfetti() { if (typeof confetti !== 'function') return; const colors = Object.values(prizeColors); confetti({ particleCount: 280, spread: 125, startVelocity: 62, origin: { y: .35 }, colors }); const end = Date.now() + 1600; const burst = () => { confetti({ particleCount: 11, angle: 60, spread: 70, origin: { x: 0, y: .5 }, colors }); confetti({ particleCount: 11, angle: 120, spread: 70, origin: { x: 1, y: .5 }, colors }); if (Date.now() < end) requestAnimationFrame(burst); }; burst(); }
+
+      get('title-start').addEventListener('click', showGame);
+      get('spin').addEventListener('click', startSpin);
+      get('stop').addEventListener('click', stopSpin);
+      get('again').addEventListener('click', () => remainingCount() === 0 ? (get('soldout-dialog').style.display = 'grid') : prepareSpin());
+      get('reset').addEventListener('click', () => { buildDeck(); wheelAngle = 0; wheel.style.transform = 'rotate(0deg)'; showTitle(); });
+
+      window.addEventListener('resize', fitStage);
+      window.addEventListener('orientationchange', fitStage);
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', fitStage);
+
+      fitStage();
+      buildWheel();
+      buildSparkles();
+      buildDeck();
+      showTitle();
+    })();
+  </script>
+</body>
+
+</html>
