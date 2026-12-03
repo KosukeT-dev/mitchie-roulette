@@ -11,9 +11,9 @@
   <title>ミッチェルーレット</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Noto+Sans+JP:wght@700;900&display=swap"
     rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
     :root {
       --stage-width: 1280px;
@@ -164,6 +164,7 @@
       -webkit-text-stroke: 5px #fff;
       paint-order: stroke fill;
       text-shadow: 0 6px #0003;
+      white-space: nowrap;
     }
 
     .button {
@@ -204,18 +205,40 @@
       position: absolute;
       z-index: 4;
       bottom: 45px;
-      left: 8px;
-      padding: 12px 24px;
-      border: 4px solid var(--ink);
-      border-radius: 24px;
+      left: 16px;
+      width: 260px;
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      overflow: hidden;
+      padding: 8px 10px;
+      border: 3px solid var(--ink);
+      border-radius: 20px;
       background: #fffe;
-      font-size: 25px;
+      font-size: 20px;
       font-weight: 900;
+      white-space: nowrap;
     }
 
-    .stock span {
+    .stock-values {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      min-width: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stock-values span {
       color: #e51c1c;
-      font-size: 32px;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .stock-values .stock-divider {
+      color: #333;
+      font-size: 18px;
     }
 
     .wheel-wrap {
@@ -305,6 +328,13 @@
     .stop,
     .again {
       min-width: 290px;
+    }
+
+    .spin,
+    .stop {
+      min-width: 290px;
+      padding: 24px 50px;
+      font-size: 48px;
     }
 
     .result {
@@ -413,6 +443,224 @@
       text-align: center;
     }
 
+    #settings-button {
+      position: absolute;
+      z-index: 8;
+      top: 22px;
+      right: 24px;
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      background: transparent;
+      color: #303030;
+      cursor: pointer;
+      transition: color .2s, transform .25s;
+    }
+
+    #settings-button svg {
+      width: 46px;
+      height: 46px;
+      fill: currentColor;
+    }
+
+    #settings-button:hover {
+      color: #ef3515;
+      transform: rotate(25deg);
+    }
+
+    #settings-button:active {
+      transform: rotate(25deg) scale(.92);
+    }
+
+    #settings-dialog {
+      z-index: 20;
+    }
+
+    .settings-box {
+      width: 900px;
+      max-height: 880px;
+      overflow: auto;
+      padding: 34px 46px;
+      border: 6px solid var(--ink);
+      border-radius: 30px;
+      background: #fff;
+      text-align: left;
+    }
+
+    .settings-box h2 {
+      margin: 0 0 20px;
+      font: 42px 'Mochiy Pop One';
+      text-align: center;
+    }
+
+    .settings-total {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 16px;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .settings-total input {
+      width: 130px;
+    }
+
+    .prize-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .prize-row {
+      display: grid;
+      grid-template-columns: 1fr 135px 68px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .prize-row input {
+      min-width: 0;
+      width: 100%;
+      padding: 9px 12px;
+      border: 3px solid #222;
+      border-radius: 12px;
+      font: 22px 'Noto Sans JP', sans-serif;
+    }
+
+    .prize-row input[type="number"] {
+      text-align: center;
+    }
+
+    .delete-prize {
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 10px;
+      background: #ef3515;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .settings-actions {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .settings-actions .button {
+      padding: 16px 30px;
+      border-width: 4px;
+      border-radius: 18px;
+      font-size: 25px;
+    }
+
+    #add-prize {
+      background: var(--yellow);
+    }
+
+    #save-settings {
+      background: #3db257;
+    }
+
+    #cancel-settings {
+      background: #eee;
+    }
+
+    .settings-note {
+      margin: 12px 0 0;
+      color: #555;
+      font-size: 16px;
+      text-align: center;
+    }
+
+    .pin-box {
+      width: 680px;
+      padding: 38px 48px;
+      border: 6px solid var(--ink);
+      border-radius: 30px;
+      background: #fff;
+      text-align: center;
+    }
+
+    .pin-box h2 {
+      margin: 0 0 14px;
+      font: 38px 'Mochiy Pop One';
+    }
+
+    .pin-box p {
+      margin: 10px 0 20px;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .pin-box label {
+      display: block;
+      margin: 12px 0;
+      font-size: 19px;
+      font-weight: 900;
+      text-align: left;
+    }
+
+    .pin-box input {
+      display: block;
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px 15px;
+      border: 3px solid #222;
+      border-radius: 12px;
+      font: 24px sans-serif;
+    }
+
+    #pin-error {
+      min-height: 28px;
+      color: #c00;
+    }
+
+    .pin-actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .pin-actions .button {
+      padding: 14px 28px;
+      border-width: 4px;
+      border-radius: 16px;
+      font-size: 23px;
+    }
+
+    #pin-submit {
+      background: #3db257;
+    }
+
+    #change-pin {
+      margin-top: 14px;
+      border: 0;
+      background: transparent;
+      color: #333;
+      font-size: 17px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    #settings-error {
+      min-height: 24px;
+      margin: 8px 0 0;
+      color: #b00;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+    }
+
     .dialog-box h2 {
       margin: 0 0 15px;
       font: 55px 'Mochiy Pop One';
@@ -435,14 +683,22 @@
   <div id="stage-outer">
     <button id="fullscreen-btn">⛶ 全画面</button>
     <main id="stage">
+      <button id="settings-button" type="button" aria-label="設定" title="設定"><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M19.14 12.94c.04-.3.06-.62.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.28 7.28 0 0 0-1.63-.94L14.38 2.8a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42L9.18 5.35a7.28 7.28 0 0 0-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L3.24 8.87a.5.5 0 0 0 .12.64L5.39 11.1a7.63 7.63 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.39 1.05.71 1.63.94l.36 2.55a.5.5 0 0 0 .5.42h3.84a.5.5 0 0 0 .5-.42l.36-2.55c.58-.23 1.13-.55 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.62zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" />
+        </svg></button>
       <div id="background-start" class="background"></div>
       <div id="background-stop" class="background"></div>
       <section id="title-screen" class="screen">
-        <h1 class="title">ミッチェ<br>ルーレット</h1>
+        <h1 class="title">ミッチェルーレット</h1>
         <button id="title-start" class="button button-red">スタート</button>
       </section>
       <section id="game-screen" class="screen">
-        <div class="stock">残り <span id="stock-count">100</span> / 100</div>
+        <div class="stock" aria-label="残りのくじ数">
+          <span class="stock-label">残り</span>
+          <span class="stock-values"><span id="stock-count">100</span><span class="stock-divider">/</span><span
+              id="stock-total">100</span></span>
+        </div>
         <div class="wheel-wrap">
           <i class="pointer"></i>
           <svg id="wheel" viewBox="0 0 600 600" aria-label="ルーレット"></svg>
@@ -470,6 +726,41 @@
           <button id="reset" class="button reset">最初から始める</button>
         </div>
       </div>
+      <div id="pin-dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="pin-title">
+        <div class="pin-box">
+          <h2 id="pin-title">設定のロック</h2>
+          <p id="pin-description"></p>
+          <label id="pin-current-wrap">現在の暗証番号<input id="pin-current" type="password"
+              autocomplete="current-password"></label>
+          <label><span id="pin-entry-label">暗証番号</span><input id="pin-entry" type="password"
+              autocomplete="current-password"></label>
+          <label id="pin-confirm-wrap">確認のためもう一度入力<input id="pin-confirm" type="password"
+              autocomplete="new-password"></label>
+          <p id="pin-error" role="alert"></p>
+          <div class="pin-actions">
+            <button id="pin-cancel" class="button" type="button">キャンセル</button>
+            <button id="pin-submit" class="button" type="button">解除</button>
+          </div>
+        </div>
+      </div>
+      <div id="settings-dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="settings-box">
+          <h2 id="settings-title">ルーレット設定</h2>
+          <label class="settings-total">残り枚数 <input id="remaining-input" type="number" min="0" step="1"> / <span
+              id="total-preview">100</span> 枚</label>
+          <div id="prize-list" class="prize-list"></div>
+          <p id="settings-error" role="alert"></p>
+          <div class="settings-actions">
+            <button id="add-prize" class="button" type="button">賞を追加</button>
+            <button id="cancel-settings" class="button" type="button">キャンセル</button>
+            <button id="save-settings" class="button" type="button">保存</button>
+          </div>
+          <button id="change-pin" type="button">暗証番号を変更</button>
+          <p class="settings-note">各賞の当選数を足した数が、全体のくじ数になります。<br>保存すると、くじの中身がリセットされて新しく作られます。</p>
+          <p class="settings-note">賞は20個まで、くじの総数は最大100,000枚です。</p>
+          <p class="settings-note">暗証番号ロックは、このブラウザーでの通常操作を防ぐための簡易保護です。</p>
+        </div>
+      </div>
     </main>
     <aside id="rotate-notice" aria-live="polite">端末を横向きにしてお楽しみください</aside>
   </div>
@@ -482,13 +773,21 @@
       const fullscreenBtn = get('fullscreen-btn');
       const STAGE_WIDTH = 1280;
       const STAGE_HEIGHT = 960;
-      const PRIZES = ['A', 'B', 'C', 'D', 'E'];
-      const prizeCounts = { A: 5, B: 10, C: 15, D: 25, E: 45 };
-      const prizeColors = { A: '#dd0013', B: '#ffe80b', C: '#2695d8', D: '#3db257', E: '#e98cbd' };
-      const prizeLabels = { A: 'A賞', B: 'B賞', C: 'C賞', D: 'D賞', E: 'E賞' };
-      const sectors = ['E', 'A', 'C', 'E', 'D', 'C', 'D', 'E', 'D', 'B'];
+      const MAX_TICKETS = 100000;
+      const MAX_PRIZES = 20;
+      const PIN_STORAGE_KEY = 'mitche-roulette.settings-pin.v1';
+      const PIN_ITERATIONS = 310000;
+      let prizes = [
+        { id: 'p1', name: 'A賞', count: 5, color: '#dd0013' },
+        { id: 'p2', name: 'B賞', count: 10, color: '#ffe80b' },
+        { id: 'p3', name: 'C賞', count: 15, color: '#2695d8' },
+        { id: 'p4', name: 'D賞', count: 25, color: '#3db257' },
+        { id: 'p5', name: 'E賞', count: 45, color: '#e98cbd' }
+      ];
+      let sectors = ['p5', 'p1', 'p3', 'p5', 'p4', 'p3', 'p4', 'p5', 'p4', 'p2'];
       const wheel = get('wheel');
       const stockCount = get('stock-count');
+      const stockTotal = get('stock-total');
       let deck = [];
       let drawIndex = 0;
       let wheelAngle = 0;
@@ -496,6 +795,10 @@
       let animationFrame = null;
       let spinStartedAt = null;
       let startingAngle = 0;
+      let pinMode = 'unlock';
+      let pinBusy = false;
+      let failedPinAttempts = 0;
+      let pinLockedUntil = 0;
 
       function toggleFullscreen() {
         if (!document.fullscreenElement && !document.webkitFullscreenElement) {
@@ -530,11 +833,61 @@
         stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
       }
 
+      function totalCount() { return prizes.reduce((sum, prize) => sum + prize.count, 0); }
       function remainingCount() { return deck.length - drawIndex; }
-      function updateStock() { stockCount.textContent = remainingCount(); }
-      function buildDeck() { deck = PRIZES.flatMap((prize) => Array(prizeCounts[prize]).fill(prize)); for (let i = deck.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1));[deck[i], deck[j]] = [deck[j], deck[i]]; } drawIndex = 0; updateStock(); }
+      function updateStock() { stockCount.textContent = remainingCount(); stockTotal.textContent = deck.length; }
+      function buildDeck(remaining = null) { deck = prizes.flatMap((prize) => Array(prize.count).fill(prize.id)); for (let i = deck.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1));[deck[i], deck[j]] = [deck[j], deck[i]]; } const left = remaining === null ? deck.length : Math.max(0, Math.min(deck.length, Math.floor(remaining))); drawIndex = deck.length - left; updateStock(); }
       function polar(radius, degrees) { const radians = degrees * Math.PI / 180; return [300 + radius * Math.sin(radians), 300 - radius * Math.cos(radians)]; }
-      function buildWheel() { const sectorAngle = 360 / sectors.length; let markup = ''; sectors.forEach((prize, index) => { const start = index * sectorAngle; const end = start + sectorAngle; const [x1, y1] = polar(279, start); const [x2, y2] = polar(279, end); const labelAngle = start + sectorAngle / 2; const [x, y] = polar(184, labelAngle); markup += `<path class="slice" data-sector="${index}" fill="${prizeColors[prize]}" d="M 300 300 L ${x1} ${y1} A 279 279 0 0 1 ${x2} ${y2} Z"/><text class="slice-label" x="${x}" y="${y}" transform="rotate(${labelAngle} ${x} ${y})" text-anchor="middle"><tspan x="${x}" dy="-20">${prize}</tspan><tspan x="${x}" dy="52">賞</tspan></text>`; }); wheel.innerHTML = markup + '<circle cx="300" cy="300" r="283" fill="none" stroke="#080808" stroke-width="13"/>'; }
+      function reorderByColor(ids, activePrizes) {
+        const colors = new Map(activePrizes.map((item) => [item.id, item.color.trim().toLowerCase()]));
+        const remaining = ids.slice();
+        const ordered = [];
+        while (remaining.length) {
+          const previousColor = ordered.length ? colors.get(ordered[ordered.length - 1]) : null;
+          const firstColor = ordered.length ? colors.get(ordered[0]) : null;
+          let choices = remaining.map((id, index) => ({ id, index, color: colors.get(id) }))
+            .filter((item) => item.color !== previousColor && (remaining.length !== 1 || item.color !== firstColor));
+          if (!choices.length) choices = remaining.map((id, index) => ({ id, index, color: colors.get(id) })).filter((item) => item.color !== previousColor);
+          if (!choices.length) choices = remaining.map((id, index) => ({ id, index, color: colors.get(id) }));
+          const frequency = new Map();
+          remaining.forEach((id) => frequency.set(colors.get(id), (frequency.get(colors.get(id)) || 0) + 1));
+          choices.sort((a, b) => frequency.get(b.color) - frequency.get(a.color));
+          const chosen = choices[0];
+          ordered.push(chosen.id);
+          remaining.splice(chosen.index, 1);
+        }
+        return ordered;
+      }
+      function buildWheel() {
+        const active = prizes.filter((item) => item.count > 0);
+        if (!active.length) { sectors = []; wheel.innerHTML = ''; return; }
+        const originalOrder = ['p5', 'p1', 'p3', 'p5', 'p4', 'p3', 'p4', 'p5', 'p4', 'p2'];
+        if (active.length === 5 && originalOrder.every((id) => active.some((item) => item.id === id))) sectors = originalOrder.slice();
+        else {
+          sectors = active.map((item) => item.id);
+          const extras = active.slice().sort((a, b) => b.count - a.count).slice(0, Math.max(0, 10 - sectors.length));
+          sectors.push(...extras.map((item) => item.id));
+          sectors = reorderByColor(sectors, active);
+        }
+        const sectorAngle = 360 / sectors.length;
+        let markup = '';
+        sectors.forEach((id, index) => {
+          const prize = prizes.find((item) => item.id === id);
+          const start = index * sectorAngle;
+          const end = start + sectorAngle;
+          const [x1, y1] = polar(279, start);
+          const [x2, y2] = polar(279, end);
+          const labelAngle = start + sectorAngle / 2;
+          const [x, y] = polar(184, labelAngle);
+          const safeName = [...prize.name].map((character) => character.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])));
+          const sectorWidth = 2 * 184 * Math.sin(Math.PI / sectors.length);
+          const fontSize = Math.min(49, sectorWidth * 0.82, 170 / (safeName.length * 1.08));
+          const lineStep = fontSize * 1.08;
+          const verticalLabel = safeName.map((character, line) => `<tspan x="${x}" dy="${line === 0 ? -lineStep * (safeName.length - 1) / 2 : lineStep}">${character}</tspan>`).join('');
+          markup += `<path class="slice" data-sector="${index}" data-prize="${id}" fill="${prize.color}" d="M 300 300 L ${x1} ${y1} A 279 279 0 0 1 ${x2} ${y2} Z"/><text class="slice-label" x="${x}" y="${y}" style="font-size:${fontSize}px;stroke-width:${Math.max(0.5, fontSize * 0.16)}px" transform="rotate(${labelAngle} ${x} ${y})" text-anchor="middle">${verticalLabel}</text>`;
+        });
+        wheel.innerHTML = markup + '<circle cx="300" cy="300" r="283" fill="none" stroke="#080808" stroke-width="13"/>';
+      }
       function buildSparkles() { get('sparkles').innerHTML = [[8, 14], [87, 15], [4, 52], [93, 50], [14, 84], [84, 83]].map(([left, top], i) => `<span class="sparkle" style="left:${left}%;top:${top}%;animation-delay:${i * .14}s">✦</span>`).join(''); }
       function setResultBackground(show) {
         stage.classList.toggle('is-result', show);
@@ -546,15 +899,158 @@
       function showGame() { get('title-screen').style.display = 'none'; get('game-screen').style.display = 'block'; get('soldout-dialog').style.display = 'none'; prepareSpin(); }
       function spinFrame(timestamp) { if (spinStartedAt === null) spinStartedAt = timestamp; wheelAngle = startingAngle + (timestamp - spinStartedAt) * .62; wheel.style.transform = `rotate(${wheelAngle}deg)`; if (spinning) animationFrame = requestAnimationFrame(spinFrame); }
       function startSpin() { if (spinning || remainingCount() === 0) return; spinning = true; spinStartedAt = null; startingAngle = wheelAngle; wheel.style.transition = 'none'; get('spin').disabled = true; get('stop').disabled = false; animationFrame = requestAnimationFrame(spinFrame); }
-      function completeStop(prize, sector) { setResultBackground(true); wheel.querySelector(`[data-sector="${sector}"]`).classList.add('slice-win'); get('result-banner').textContent = `${prizeLabels[prize]}！`; get('result-banner').style.color = prizeColors[prize]; get('result-sub').textContent = `結果：${prizeLabels[prize]}`; get('result').classList.remove('visible'); void get('result').offsetWidth; get('result').classList.add('visible'); get('sparkles').classList.add('visible'); get('spin-controls').style.display = 'none'; get('again-controls').style.display = 'block'; fireConfetti(); }
-      function stopSpin() { if (!spinning) return; spinning = false; cancelAnimationFrame(animationFrame); get('stop').disabled = true; const prize = deck[drawIndex++]; updateStock(); const candidates = sectors.map((value, index) => value === prize ? index : null).filter((value) => value !== null); const sector = candidates[Math.floor(Math.random() * candidates.length)]; const target = (360 - (sector * 36 + 18) + (Math.random() * 13 - 6.5) + 360) % 360; const current = (wheelAngle % 360 + 360) % 360; const distance = (target - current + 360) % 360 + (3 + Math.floor(Math.random() * 2)) * 360; const duration = 2 * distance / .62; const initialAngle = wheelAngle; const stopStartedAt = performance.now(); function decelerate(now) { const elapsed = Math.min(now - stopStartedAt, duration); const progress = elapsed / duration; wheelAngle = initialAngle + distance * (2 * progress - progress * progress); wheel.style.transform = `rotate(${wheelAngle}deg)`; if (elapsed < duration) { requestAnimationFrame(decelerate); } else { completeStop(prize, sector); } } requestAnimationFrame(decelerate); }
-      function fireConfetti() { if (typeof confetti !== 'function') return; const colors = Object.values(prizeColors); confetti({ particleCount: 280, spread: 125, startVelocity: 62, origin: { y: .35 }, colors }); const end = Date.now() + 1600; const burst = () => { confetti({ particleCount: 11, angle: 60, spread: 70, origin: { x: 0, y: .5 }, colors }); confetti({ particleCount: 11, angle: 120, spread: 70, origin: { x: 1, y: .5 }, colors }); if (Date.now() < end) requestAnimationFrame(burst); }; burst(); }
+      function completeStop(id, sector) { const prize = prizes.find((item) => item.id === id); if (!prize) return; setResultBackground(true); wheel.querySelector(`[data-sector="${sector}"]`).classList.add('slice-win'); get('result-banner').textContent = `${prize.name}！`; get('result-banner').style.color = prize.color; get('result-sub').textContent = `結果：${prize.name}`; get('result').classList.remove('visible'); void get('result').offsetWidth; get('result').classList.add('visible'); get('sparkles').classList.add('visible'); get('spin-controls').style.display = 'none'; get('again-controls').style.display = 'block'; fireConfetti(); }
+      function stopSpin() { if (!spinning) return; spinning = false; cancelAnimationFrame(animationFrame); get('stop').disabled = true; const id = deck[drawIndex++]; updateStock(); const candidates = sectors.map((value, index) => value === id ? index : null).filter((value) => value !== null); const sector = candidates[Math.floor(Math.random() * candidates.length)]; const sectorAngle = 360 / sectors.length; const target = (360 - (sector * sectorAngle + sectorAngle / 2) + (Math.random() * Math.min(13, sectorAngle / 3) - Math.min(6.5, sectorAngle / 6)) + 360) % 360; const current = (wheelAngle % 360 + 360) % 360; const distance = (target - current + 360) % 360 + (3 + Math.floor(Math.random() * 2)) * 360; const duration = 2 * distance / .62; const initialAngle = wheelAngle; const stopStartedAt = performance.now(); function decelerate(now) { const elapsed = Math.min(now - stopStartedAt, duration); const progress = elapsed / duration; wheelAngle = initialAngle + distance * (2 * progress - progress * progress); wheel.style.transform = `rotate(${wheelAngle}deg)`; if (elapsed < duration) { requestAnimationFrame(decelerate); } else { completeStop(id, sector); } } requestAnimationFrame(decelerate); }
+      function fireConfetti() {
+        if (typeof confetti !== 'function') return;
+        const colors = prizes.map((item) => item.color);
+        confetti({ particleCount: 280, spread: 125, startVelocity: 62, origin: { y: .35 }, colors });
+        const end = Date.now() + 1600;
+        const burst = () => {
+          confetti({ particleCount: 11, angle: 60, spread: 70, origin: { x: 0, y: .5 }, colors });
+          confetti({ particleCount: 11, angle: 120, spread: 70, origin: { x: 1, y: .5 }, colors });
+          if (Date.now() < end) requestAnimationFrame(burst);
+        };
+        burst();
+      }
+
+      function openSettingsPanel() {
+        const list = get('prize-list'); list.innerHTML = '';
+        prizes.forEach((prize) => addPrizeRow(prize, false));
+        get('remaining-input').value = remainingCount();
+        get('remaining-input').max = totalCount();
+        get('settings-dialog').style.display = 'grid';
+        refreshTotalPreview();
+      }
+      function showPinDialog(mode, error = '') {
+        pinMode = mode;
+        get('pin-title').textContent = mode === 'setup' ? '設定用暗証番号を登録' : mode === 'change' ? '暗証番号を変更' : '設定を開く';
+        get('pin-description').textContent = mode === 'setup'
+          ? 'お客さんに公開する前に、オーナー用の暗証番号を登録してください。8文字以上で設定し、このブラウザーに保存します。'
+          : mode === 'change' ? '現在の暗証番号を確認して、新しい番号を登録します。'
+            : '設定を開くには、オーナー用の暗証番号を入力してください。';
+        get('pin-current-wrap').style.display = mode === 'change' ? 'block' : 'none';
+        get('pin-confirm-wrap').style.display = mode === 'setup' || mode === 'change' ? 'block' : 'none';
+        get('pin-entry-label').textContent = mode === 'setup' || mode === 'change' ? '新しい暗証番号' : '暗証番号';
+        get('pin-entry').autocomplete = mode === 'unlock' ? 'current-password' : 'new-password';
+        get('pin-submit').textContent = mode === 'setup' ? '登録して設定へ' : mode === 'change' ? '変更して設定へ' : '設定を開く';
+        get('pin-cancel').style.display = mode === 'setup' ? 'none' : 'inline-block';
+        get('pin-entry').value = ''; get('pin-confirm').value = ''; get('pin-current').value = '';
+        get('pin-error').textContent = error;
+        get('settings-dialog').style.display = 'none';
+        get('pin-dialog').style.display = 'grid';
+      }
+      function openSettings() {
+        if (spinning) return;
+        try { showPinDialog(localStorage.getItem(PIN_STORAGE_KEY) ? 'unlock' : 'setup'); }
+        catch (_) { showPinDialog('setup', 'このブラウザーではロック情報を保存できません。ブラウザーの保存設定を確認してください。'); }
+      }
+      function bytesToBase64(bytes) { return btoa(String.fromCharCode(...new Uint8Array(bytes))); }
+      function base64ToBytes(value) { return Uint8Array.from(atob(value), (character) => character.charCodeAt(0)); }
+      async function derivePinHash(pin, salt) {
+        if (!window.crypto || !window.crypto.subtle) throw new Error('このブラウザーは暗証番号ロックに対応していません。');
+        const key = await window.crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+        const bits = await window.crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: PIN_ITERATIONS, hash: 'SHA-256' }, key, 256);
+        return new Uint8Array(bits);
+      }
+      function readPinRecord() {
+        const record = JSON.parse(localStorage.getItem(PIN_STORAGE_KEY) || 'null');
+        if (!record || record.version !== 1 || record.iterations !== PIN_ITERATIONS || typeof record.salt !== 'string' || typeof record.hash !== 'string') throw new Error('ロック情報を読み取れません。');
+        return record;
+      }
+      function sameBytes(a, b) { if (a.length !== b.length) return false; let mismatch = 0; for (let i = 0; i < a.length; i += 1) mismatch |= a[i] ^ b[i]; return mismatch === 0; }
+      async function pinMatches(pin) {
+        const record = readPinRecord();
+        return sameBytes(await derivePinHash(pin, base64ToBytes(record.salt)), base64ToBytes(record.hash));
+      }
+      async function storePin(pin) {
+        const salt = window.crypto.getRandomValues(new Uint8Array(16));
+        const hash = await derivePinHash(pin, salt);
+        localStorage.setItem(PIN_STORAGE_KEY, JSON.stringify({ version: 1, iterations: PIN_ITERATIONS, salt: bytesToBase64(salt), hash: bytesToBase64(hash) }));
+      }
+      function noteFailedPin() {
+        failedPinAttempts += 1;
+        if (failedPinAttempts >= 5) { failedPinAttempts = 0; pinLockedUntil = Date.now() + 30000; }
+      }
+      function validNewPin(pin, confirmation) {
+        if ([...pin].length < 8) { get('pin-error').textContent = '暗証番号は8文字以上にしてください。'; return false; }
+        if (pin !== confirmation) { get('pin-error').textContent = '確認用の暗証番号が一致しません。'; return false; }
+        return true;
+      }
+      async function submitPin() {
+        if (pinBusy) return;
+        if (Date.now() < pinLockedUntil) { get('pin-error').textContent = '入力を5回間違えたため、30秒後にもう一度お試しください。'; return; }
+        pinBusy = true; get('pin-submit').disabled = true; get('pin-error').textContent = '';
+        try {
+          if (pinMode === 'setup') {
+            const pin = get('pin-entry').value;
+            if (!validNewPin(pin, get('pin-confirm').value)) return;
+            if (localStorage.getItem(PIN_STORAGE_KEY)) { showPinDialog('unlock', 'ロックがすでに登録されています。暗証番号を入力してください。'); return; }
+            await storePin(pin); failedPinAttempts = 0;
+            get('pin-dialog').style.display = 'none'; openSettingsPanel();
+          } else if (pinMode === 'change') {
+            if (!await pinMatches(get('pin-current').value)) { noteFailedPin(); get('pin-error').textContent = '現在の暗証番号が違います。'; return; }
+            const pin = get('pin-entry').value;
+            if (!validNewPin(pin, get('pin-confirm').value)) return;
+            await storePin(pin); failedPinAttempts = 0;
+            get('pin-dialog').style.display = 'none'; get('settings-dialog').style.display = 'grid';
+          } else {
+            if (!await pinMatches(get('pin-entry').value)) { noteFailedPin(); get('pin-error').textContent = Date.now() < pinLockedUntil ? '入力を5回間違えたため、30秒後にもう一度お試しください。' : '暗証番号が違います。'; return; }
+            failedPinAttempts = 0; get('pin-dialog').style.display = 'none'; openSettingsPanel();
+          }
+        } catch (_) { get('pin-error').textContent = '暗証番号を安全に確認できませんでした。このブラウザーの対応状況を確認してください。'; }
+        finally { pinBusy = false; get('pin-submit').disabled = false; }
+      }
+      function cancelPinDialog() { if (pinMode === 'setup') return; get('pin-dialog').style.display = 'none'; if (pinMode === 'change') get('settings-dialog').style.display = 'grid'; }
+      function addPrizeRow(prize = null, refresh = true) {
+        if (!prize && get('prize-list').children.length >= MAX_PRIZES) return;
+        const item = prize || { id: `p${Date.now()}${Math.random().toString(36).slice(2, 6)}`, name: '新しい賞', count: 0, color: ['#dd0013', '#ffe80b', '#2695d8', '#3db257', '#e98cbd'][prizes.length % 5] };
+        const row = document.createElement('div'); row.className = 'prize-row'; row.dataset.id = item.id;
+        row.innerHTML = `<input class="prize-name" aria-label="賞の名前"><input class="prize-count" aria-label="当たり数" type="number" min="0" max="${MAX_TICKETS}" step="1"><button class="delete-prize" type="button">削除</button>`;
+        row.querySelector('.prize-name').value = item.name; row.querySelector('.prize-count').value = item.count;
+        row.querySelector('.delete-prize').addEventListener('click', () => { if (get('prize-list').children.length <= 1) return; row.remove(); refreshTotalPreview(); });
+        row.querySelector('.prize-count').addEventListener('input', refreshTotalPreview);
+        get('prize-list').appendChild(row); if (refresh) refreshTotalPreview();
+      }
+      function refreshTotalPreview() {
+        let total = 0; get('prize-list').querySelectorAll('.prize-count').forEach((input) => total += Math.max(0, Number(input.value) || 0));
+        get('total-preview').textContent = Number.isFinite(total) ? total.toLocaleString('ja-JP') : '上限超過';
+        get('remaining-input').max = Math.min(total, MAX_TICKETS);
+        if (Number(get('remaining-input').value) > total) get('remaining-input').value = total;
+        get('settings-error').textContent = total > MAX_TICKETS ? `総数は${MAX_TICKETS.toLocaleString('ja-JP')}枚までです。` : '';
+        get('save-settings').disabled = total <= 0 || total > MAX_TICKETS || get('prize-list').children.length > MAX_PRIZES;
+        get('add-prize').disabled = get('prize-list').children.length >= MAX_PRIZES;
+      }
 
       get('title-start').addEventListener('click', showGame);
       get('spin').addEventListener('click', startSpin);
       get('stop').addEventListener('click', stopSpin);
       get('again').addEventListener('click', () => remainingCount() === 0 ? (get('soldout-dialog').style.display = 'grid') : prepareSpin());
       get('reset').addEventListener('click', () => { buildDeck(); wheelAngle = 0; wheel.style.transform = 'rotate(0deg)'; showTitle(); });
+      get('settings-button').addEventListener('click', openSettings);
+      get('pin-submit').addEventListener('click', submitPin);
+      get('pin-cancel').addEventListener('click', cancelPinDialog);
+      get('pin-dialog').addEventListener('click', (event) => { if (event.target === get('pin-dialog')) cancelPinDialog(); });
+      get('change-pin').addEventListener('click', () => showPinDialog('change'));
+      get('add-prize').addEventListener('click', () => { addPrizeRow(); refreshTotalPreview(); });
+      get('cancel-settings').addEventListener('click', () => { get('settings-dialog').style.display = 'none'; });
+      get('settings-dialog').addEventListener('click', (event) => { if (event.target === get('settings-dialog')) get('settings-dialog').style.display = 'none'; });
+      get('save-settings').addEventListener('click', () => {
+        const rows = [...get('prize-list').querySelectorAll('.prize-row')];
+        if (rows.length > MAX_PRIZES) { get('settings-error').textContent = `賞は${MAX_PRIZES}個までです。`; return; }
+        const updated = rows.map((row, i) => {
+          const value = Number(row.querySelector('.prize-count').value);
+          return { id: row.dataset.id, name: row.querySelector('.prize-name').value.trim() || `賞${i + 1}`, count: Number.isFinite(value) ? Math.min(MAX_TICKETS, Math.max(0, Math.floor(value))) : 0, color: prizes.find((item) => item.id === row.dataset.id)?.color || ['#dd0013', '#ffe80b', '#2695d8', '#3db257', '#e98cbd'][i % 5] };
+        });
+        const total = updated.reduce((sum, item) => sum + item.count, 0);
+        if (total <= 0 || total > MAX_TICKETS) { get('settings-error').textContent = `総数は1〜${MAX_TICKETS.toLocaleString('ja-JP')}枚にしてください。`; return; }
+        const remainingValue = Number(get('remaining-input').value);
+        const remaining = Number.isFinite(remainingValue) ? Math.min(total, Math.max(0, Math.floor(remainingValue))) : total;
+        prizes = updated; buildWheel(); buildDeck(remaining); get('settings-dialog').style.display = 'none';
+        wheelAngle = 0; wheel.style.transition = 'none'; wheel.style.transform = 'rotate(0deg)';
+        clearResultEffects(); setResultBackground(false);
+        if (get('game-screen').style.display !== 'none') prepareSpin();
+      });
 
       window.addEventListener('resize', fitStage);
       window.addEventListener('orientationchange', fitStage);
@@ -565,6 +1061,8 @@
       buildSparkles();
       buildDeck();
       showTitle();
+      try { if (!localStorage.getItem(PIN_STORAGE_KEY)) showPinDialog('setup'); }
+      catch (_) { showPinDialog('setup', 'このブラウザーではロック情報を保存できません。設定を保護するには保存機能が必要です。'); }
     })();
   </script>
 </body>
