@@ -926,7 +926,7 @@
         pinMode = mode;
         get('pin-title').textContent = mode === 'setup' ? '設定用暗証番号を登録' : mode === 'change' ? '暗証番号を変更' : '設定を開く';
         get('pin-description').textContent = mode === 'setup'
-          ? 'お客さんに公開する前に、オーナー用の暗証番号を登録してください。8文字以上で設定し、このブラウザーに保存します。'
+          ? 'お客さんに公開する前に、オーナー用の暗証番号を登録してください。8文字以上で設定し、このブラウザーに保存します。(設定では、残り数の変更、各賞の当たりの数の変更、各賞の追加、各賞の削除、各賞の名称の変更ができます)'
           : mode === 'change' ? '現在の暗証番号を確認して、新しい番号を登録します。'
             : '設定を開くには、オーナー用の暗証番号を入力してください。';
         get('pin-current-wrap').style.display = mode === 'change' ? 'block' : 'none';
